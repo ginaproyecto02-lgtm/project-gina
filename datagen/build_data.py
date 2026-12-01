@@ -550,7 +550,7 @@ m["browser_specific_settings"] = {"gecko": {
 }}
 cs = m["content_scripts"][0]
 cs["matches"] = patterns
-cs["js"] = ["src/matcher.js", "src/reputation.js", "src/alternativas.js", "src/extractors.js", "src/flights.js", "src/i18n.js", "src/card.js", "src/content.js"]
+cs["js"] = ["src/matcher.js", "src/reputation.js", "src/alternativas.js", "src/extractors.js", "src/semejanza.js", "src/flights.js", "src/notices.js", "src/i18n.js", "src/card.js", "src/content.js"]
 def verificar_permisos(manifest, permisos, target="ambos"):
     """Valida bidireccionalmente que todo permiso del manifest esté justificado en store/permisos.json y viceversa."""
     manifest_api = set(manifest.get("permissions", []))

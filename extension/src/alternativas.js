@@ -207,6 +207,7 @@
       const g = prep.index.groups[e.g];
       if (!g || e.g === currentGid || !INDEP[g.tipo]) continue;
       if (g.canal || g.marca_propia) continue; // cadenas y marcas propias nunca son «alternativa local»
+      if ((g.bolsa || g.escala_local === "multinacional" || MULTICAT_GROUPS.has(e.g) || countries(g.pais).length > 2) && g.tipo !== "Cooperativa" && g.tipo !== "Empleados") continue;
       if (!countries(g.pais).includes(pais)) continue;
       const cur = byGroup.get(e.g) || { gid: e.g, group: g, marcas: [] };
       if (!cur.marcas.includes(e.n)) cur.marcas.push(e.n);
@@ -227,13 +228,13 @@
       a.marcas = a.marcas.slice(0, 3);
 
       return Object.assign(a, {
-        motivo: INDEP[a.group.tipo].label, prio: INDEP[a.group.tipo].prio, rep: repVal, nivel: sc && !sc.parcial ? sc.nivel : "",
+        motivo: INDEP[a.group.tipo].label, prio: INDEP[a.group.tipo].prio, rep: repVal, auditado: repVal != null, nivel: sc && !sc.parcial ? sc.nivel : "",
         capital: GENTILICIO[pais] ? `capital ${GENTILICIO[pais]}` : `capital de ${pais}`,
         esEconomica: !!(a.group && a.group.ahorro_fuente && /^https?:\/\//i.test(a.group.ahorro_fuente))
       });
     });
 
-    out.sort((x, y) => y.prio - x.prio || (y.rep == null ? 80 : y.rep) - (x.rep == null ? 80 : x.rep) || x.marcas[0].localeCompare(y.marcas[0]));
+    out.sort((x, y) => y.prio - x.prio || (y.rep == null ? 50 : y.rep) - (x.rep == null ? 50 : x.rep) || x.marcas[0].localeCompare(y.marcas[0]));
     return out.slice(0, limit || 5);
   }
 

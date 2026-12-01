@@ -361,10 +361,34 @@ api.runtime.onInstalled.addListener((details) => {
   }
 });
 api.runtime.onStartup.addListener(() => { api.alarms.create("qed-tick", { periodInMinutes: 24 * 60, delayInMinutes: 1 }); flushSuggestionsQueue().catch(() => {}); });
-// Revisión diaria: vacía cola de sugerencias y si pasaron 7 días ejecuta job semanal.
+async function checkRevocaciones() {
+  try {
+    const s = await settings();
+    const baseUrl = await remoteUrlOf(s);
+    if (!baseUrl || !/brands\.json$/i.test(baseUrl)) return;
+    const revUrl = baseUrl.replace(/brands\.json$/i, "revocaciones.json");
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const res = await fetch(revUrl, { method: "GET", credentials: "omit", cache: "no-store", signal: ctrl.signal });
+      if (!res || !res.ok) return;
+      const cl = res.headers.get("Content-Length");
+      if (cl && parseInt(cl, 10) > 64 * 1024) return;
+      const data = await res.json();
+      if (data && typeof data === "object") {
+        await set({ revocaciones: { updatedAt: Date.now(), items: Array.isArray(data.items) ? data.items : [] } });
+      }
+    } finally {
+      clearTimeout(tmr);
+    }
+  } catch (_) {}
+}
+
+// Revisión diaria: vacía cola de sugerencias, revisa revocaciones (SLA <=72h) y si pasaron 7 días ejecuta job semanal.
 api.alarms.onAlarm.addListener(async (a) => {
   if (a.name !== "qed-tick") return;
   await flushSuggestionsQueue().catch(() => {});
+  await checkRevocaciones().catch(() => {});
   const s = await settings();
   const { jobState = {} } = await get("jobState");
   if ((s.jobEnabled || (await remoteUrlOf(s))) && Date.now() - (jobState.lastRun || 0) >= 7 * DAY) runJob("semanal");
@@ -684,7 +708,15 @@ async function parseStoreHtml(htmlText, storeConfig) {
   return r.items;
 }
 
+const WAF_COOLDOWN_MS = 72 * 60 * 60 * 1000;
+const compareWafCooldown = new Map();
+
 async function safeFetchCompare(url, expectedDomain) {
+  const domKey = String(expectedDomain || "").replace(/^www\./, "").toLowerCase();
+  const until = compareWafCooldown.get(domKey) || 0;
+  if (until > Date.now()) {
+    return { ok: false, error: "waf_cooldown" };
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
@@ -713,6 +745,11 @@ async function safeFetchCompare(url, expectedDomain) {
         continue;
       }
 
+      if (res.status === 403 || res.status === 429 || res.status === 503) {
+        if (domKey) compareWafCooldown.set(domKey, Date.now() + WAF_COOLDOWN_MS);
+        return { ok: false, error: "waf_blocked", status: res.status };
+      }
+
       if (!res.ok) {
         return { ok: false, status: res.status };
       }
@@ -724,6 +761,10 @@ async function safeFetchCompare(url, expectedDomain) {
 
       const text = await res.text();
       const clippedText = text.slice(0, 2 * 1024 * 1024);
+      if (QED.isBlockedOrCaptcha && QED.isBlockedOrCaptcha(clippedText)) {
+        if (domKey) compareWafCooldown.set(domKey, Date.now() + WAF_COOLDOWN_MS);
+        return { ok: false, error: "waf_blocked", status: res.status };
+      }
       return { ok: true, text: clippedText, status: res.status };
     }
     return { ok: false, error: "too_many_redirects" };

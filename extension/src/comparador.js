@@ -730,7 +730,14 @@
     return lines.join("\n");
   }
 
+  // Categorias sensibles (salud/farmacia) excluidas de consultas cruzadas automaticas por privacidad
+  function isSensitiveCategory(title, categoryPath) {
+    const raw = `${title || ""} ${categoryPath || ""}`;
+    return /\b(farmacia|medicamento|medicamentos|medicina|receta|rx|pharmacy|drugstore|salud\s+sexual|oncolog|insulina|antibiotic)/i.test(raw);
+  }
+
   // Exportar utilidades
+  QED.isSensitiveCategory = isSensitiveCategory;
   QED.hostMatches = hostMatches;
   QED.sanitizeStoreUrl = sanitizeStoreUrl;
   QED.sanitizeImageUrl = sanitizeImageUrl;

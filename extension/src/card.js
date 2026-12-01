@@ -210,6 +210,13 @@
   .price-hist-init { font-size: 11px; color: #64748b; margin-top: 6px; text-align: center; }
   .price-msi { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: #1f4e8c; margin-top: 6px; }
 
+  /* Vital front strip (0-click offline summary) */
+  .vital-strip { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px 0; padding: 6px 8px; background: #f4f7fb; border: 1px solid #dce4ef; border-radius: 8px; }
+  .vital-pill { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: #fff; color: #1c2233; border: 1px solid #d0d9e6; line-height: 1.3; }
+  .vital-pill.ok { background: #e8f5e9; color: #1b5e20; border-color: #b9dfb9; }
+  .vital-pill.warn { background: #fff4e5; color: #7a2e00; border-color: #f3c89b; }
+  .vital-pill.muted { background: #eef1f6; color: #364152; border-color: #d0d7e2; }
+
   /* Cross platform options */
   .cross-plat-box { margin-top: 10px; padding: 8px 10px; background: #fff; border: 1px solid #e6e9f0; border-radius: 8px; }
   .cross-plat-item { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; padding: 5px 0; border-bottom: 1px dashed #edf0f5; }
@@ -1193,7 +1200,31 @@
     const mktSummary = getMktSummary(res);
     const ownSummary = getOwnSummary(res);
 
+    // Franja frontal 100% offline (0 clics): precio unitario, MSI, aviso PROFECO/NOM-051 y estado de auditoria
+    const vitalPills = [];
+    const unitInfo = getProductUnitPrice(res);
+    if (unitInfo && unitInfo.formatted) {
+      vitalPills.push(`<span class="vital-pill">${esc(t("vital_unit_price", { price: unitInfo.formatted }))}</span>`);
+    }
+    if (res.priceData && res.priceData.msi && res.priceData.msi.months) {
+      vitalPills.push(`<span class="vital-pill ok">${esc(res.priceData.msi.months)} MSI</span>`);
+    }
+    if (res.productNotices && res.productNotices.length) {
+      const topNotice = res.productNotices.find((n) => n.severity === "warn") || res.productNotices[0];
+      if (topNotice && topNotice.title) {
+        vitalPills.push(`<span class="vital-pill ${topNotice.severity === "warn" ? "warn" : "ok"}">${esc(topNotice.title)}</span>`);
+      }
+    }
+    if (res.found && res.group) {
+      const hasRep = !!(res.group.rep && res.group.rep.eventos && res.group.rep.eventos.length);
+      vitalPills.push(`<span class="vital-pill ${hasRep ? "ok" : "muted"}">${esc(t(hasRep ? "vital_audit_ok" : "vital_audit_pending"))}</span>`);
+    } else {
+      vitalPills.push(`<span class="vital-pill muted">${esc(t("vital_partial_read"))}</span>`);
+    }
+    const vitalStripHtml = `<div class="vital-strip" role="status" aria-label="Resumen rápido">${vitalPills.join("")}</div>`;
+
     return `
+      ${vitalStripHtml}
       <!-- SECCIÓN 1: Confiabilidad de compra -->
       <div class="sec-row" id="sec-rel">
         <button type="button" class="sec-btn" data-sec="rel" aria-expanded="false" aria-controls="sec-rel-body">

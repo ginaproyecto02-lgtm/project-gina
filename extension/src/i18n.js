@@ -537,6 +537,38 @@
     },
 
     // ---------------- Modular Sections & Shopper Personas ----------------
+    vital_unit_price: {
+      es: "Unitario: {price}",
+      en: "Unit: {price}",
+      de: "Grundpreis: {price}",
+      fr: "Unitaire : {price}",
+      it: "Unitario: {price}",
+      ja: "単価: {price}"
+    },
+    vital_audit_ok: {
+      es: "Auditado",
+      en: "Audited",
+      de: "Geprüft",
+      fr: "Vérifié",
+      it: "Verificato",
+      ja: "監査済み"
+    },
+    vital_audit_pending: {
+      es: "No auditado aún",
+      en: "Not audited yet",
+      de: "Noch nicht geprüft",
+      fr: "Pas encore vérifié",
+      it: "Non ancora verificato",
+      ja: "未監査"
+    },
+    vital_partial_read: {
+      es: "Lectura parcial",
+      en: "Partial read",
+      de: "Teilweise erfasst",
+      fr: "Lecture partielle",
+      it: "Lettura parziale",
+      ja: "一部読み取り"
+    },
     sec_reliability_title: {
       es: "Confiabilidad de compra",
       en: "Purchase & Product Reliability",

@@ -90,7 +90,7 @@
   }
 
   const groupOf = (gid) => (gid && index && index.groups[gid]) || null;
-  const storeOf = (e) => (e && e.tipo === "tienda" ? { nombre: e.nombre, group: groupOf(e.g) } : null);
+  const storeOf = (e) => (e && e.tipo === "tienda" ? { nombre: e.nombre, pais: e.pais || "", group: groupOf(e.g) } : null);
 
   function analyze(force) {
     if (!index || !prefs.enabled) { QED.hideCard(); return; }
