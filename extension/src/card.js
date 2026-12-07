@@ -241,6 +241,12 @@
   .alt-badge.discount { background: #fef3c7; color: #92400e; }
   .alt-disp { font-size: 10.5px; color: #475569; margin-top: 3px; }
 
+  /* Ecología e impacto ambiental */
+  .eco-box { margin-top: 8px; border: 1px solid #cce3d0; border-radius: 8px; padding: 8px 9px; background: #f4faf5; }
+  .eco-box .eco-notice { margin-top: 5px; padding: 5px 7px; border-radius: 6px; background: #e8f5e9; color: #1b5e20; border: 1px solid #b9dfb9; font-size: 11.5px; line-height: 1.35; }
+  .eco-box .eco-notice a { color: #14532d; }
+  .eco-box .eco-ev { margin-top: 5px; font-size: 11.5px; line-height: 1.35; }
+
   /* Reputación */
   .rep { margin-top: 8px; border: 1px solid #e6e9f0; border-radius: 8px; padding: 8px 9px; background: #fff; }
   .score { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
@@ -878,11 +884,13 @@
 
     let localAltHtml = "";
     if (!a || !a.items || !a.items.length) {
+      const sugBtnLabel = res.found ? t("suggest_alt_btn") : t("suggest_btn");
+      const sugBtnTipo = res.found ? "alternativa" : "marca";
       localAltHtml = `
         <div class="alt-empty-box">
           <div>${t("no_local_alternatives")}</div>
           <div class="sug-privacy-notice" style="color:#64748b;font-size:10.5px;margin-top:6px;margin-bottom:6px;">${t("sug_privacy_notice_drive")}</div>
-          <button id="card-suggest-btn" class="btn-sug">${t("suggest_btn")}</button>
+          <button type="button" id="card-suggest-btn" class="btn-sug" data-suggest-tipo="${sugBtnTipo}">${esc(sugBtnLabel)}</button>
           <div id="card-suggest-ok" class="sug-ok" style="display:none;margin-top:6px;">${t("suggest_sent_thanks")}</div>
         </div>
       `;
@@ -985,6 +993,53 @@
   }
 
   // ---------------------------------------------------------------- SECCIÓN 3: ¿A quién le compras?
+  const ECO_NOTICE_RE = /\b(organic|org[aá]nic[oa]s?|ecol[oó]gic[oa]s?|usda\s+organic|eu\s+organic|rainforest|fair\s*trade|fsc|pefc|energy\s*star|ambiente|ambiental|sustentable|sostenible)\b/i;
+
+  function renderEcoBlock(res) {
+    const g = (res && res.group) || {};
+    const hasAuditedEvents = !!(g.rep && Array.isArray(g.rep.eventos) && g.rep.eventos.length > 0);
+    const ecoEvents = hasAuditedEvents
+      ? g.rep.eventos.filter((e) => e && e.tema === "ambiente")
+      : [];
+
+    const ecoNotices = Array.isArray(res && res.productNotices)
+      ? res.productNotices.filter((n) => {
+          if (!n || n.tipo !== "oficial") return false;
+          const isPos = n.resultado === "positivo" || n.categoria === "ambiente" || n.categoria === "ecologia";
+          if (!isPos) return false;
+          const blob = `${n.titulo || ""} ${n.texto || ""} ${n.grado || ""} ${n.categoria || ""}`;
+          return n.categoria === "ambiente" || n.categoria === "ecologia" || ECO_NOTICE_RE.test(blob);
+        })
+      : [];
+
+    let body = "";
+
+    if (ecoNotices.length > 0) {
+      body += ecoNotices.map((n) => {
+        const linkHtml = n.url && /^https?:\/\//i.test(String(n.url))
+          ? `<a href="${esc(safe(n.url))}" target="_blank" rel="noopener noreferrer">${esc(n.autoridad || t("source").toLowerCase())}</a>`
+          : "";
+        return `<div class="eco-notice">🌿 <b>${esc(n.titulo || n.texto || "")}</b>${n.texto && n.titulo && n.texto !== n.titulo ? `<div>${esc(n.texto)}</div>` : ""}${linkHtml ? `<div class="d-src">${linkHtml}</div>` : ""}</div>`;
+      }).join("");
+    }
+
+    if (ecoEvents.length > 0) {
+      body += `<div class="d-src" style="margin-top:4px;font-weight:600;color:#2f5d34;">${esc(t("eco_events_recorded"))}</div>`;
+      body += ecoEvents.map((e) => {
+        const linkHtml = e.url && /^https?:\/\//i.test(String(e.url))
+          ? ` <a href="${esc(safe(e.url))}" target="_blank" rel="noopener noreferrer"><small>${esc(e.fuente || t("source").toLowerCase())}</small></a>`
+          : "";
+        return `<div class="eco-ev">🌱 ${e.titulo ? `<b>${esc(e.titulo)}</b> ` : ""}${e.anio ? `<small>(${esc(e.anio)})</small>` : ""}${e.resumen ? `<div class="d-src">${esc(e.resumen)}</div>` : ""}${linkHtml}</div>`;
+      }).join("");
+    } else if (hasAuditedEvents) {
+      body += `<div class="d-src" style="margin-top:4px;">${esc(t("eco_no_alerts"))}</div>`;
+    } else {
+      body += `<div class="d-src" style="margin-top:4px;">${esc(t("eco_not_audited"))}</div>`;
+    }
+
+    return `<div class="eco-box"><div class="d-k">🌿 ${esc(t("eco_section_title"))}</div>${body}</div>`;
+  }
+
   function renderOwnership(res, opts) {
     if (!res.found) {
       const brandText = res.brandText || "";
@@ -1041,6 +1096,7 @@
     const govRow = gobierno ? dataRow(t("lbl_gov"), esc(gobierno), formatSourceLabel(g.url, fuenteLbl)) : "";
     const notaBox = nota ? `<div class="note">${esc(nota)}</div>` : "";
 
+    const ecoHtml = renderEcoBlock(res);
     const repHtml = repBlock(g, opts);
     const storeHtml = storeBlock(res.store);
 
@@ -1049,6 +1105,7 @@
       ${fondosRow}
       ${govRow}
       ${notaBox}
+      ${ecoHtml}
       ${repHtml}
       ${storeHtml}
     `;
@@ -1303,8 +1360,11 @@
         api.storage.local.get(["gina_user_profile", "gina_lang", "gina_sec_" + siteKey], (data) => {
           if (!data) return cb(null);
           if (data.gina_lang && QED.I18N && QED.I18N.setLang) QED.I18N.setLang(data.gina_lang);
+          if (data.gina_user_profile === "todos" || data.gina_user_profile === "all") {
+            return cb(data["gina_sec_" + siteKey] || null);
+          }
           if (["smart", "inteligente"].includes(data.gina_user_profile)) return cb("rel");
-          if (["saver", "ahorrador"].includes(data.gina_user_profile)) return cb("mkt");
+          if (["saver", "ahorrador", "ahorro"].includes(data.gina_user_profile)) return cb("mkt");
           if (["conscious", "consciente"].includes(data.gina_user_profile)) return cb("own");
           cb(data["gina_sec_" + siteKey] || null);
         });
@@ -1436,31 +1496,50 @@
       if (savedSec) toggleSection(savedSec, false);
     });
 
-    // Handler de sugerencia de marca
-    const sugBtn = shadow.querySelector("#card-suggest-btn");
-    const sugOk = shadow.querySelector("#card-suggest-ok");
-    const sugNotice = shadow.querySelector(".sug-privacy-notice");
+    // Handler de sugerencia de marca o alternativa local
+    const sugBtns = shadow.querySelectorAll("#card-suggest-btn");
     const site = res.store ? `${res.store.nombre}` : (typeof location !== "undefined" ? location.hostname : "");
     const brandName = res.found ? res.brand : (res.brandText || "");
     const pais = (res.store && res.store.pais) || "";
     // El servicio de sugerencias exige un dominio («amazon.com.mx»), no el nombre de la tienda («Amazon México»).
     const siteDomain = (typeof location !== "undefined" && location.hostname) ? location.hostname : ((res.store && res.store.d) || "");
 
-    if (sugBtn) {
+    sugBtns.forEach((sugBtn) => {
+      const container = sugBtn.parentElement || shadow;
+      const sugOk = container.querySelector("#card-suggest-ok, .sug-ok") || shadow.querySelector("#card-suggest-ok");
+      const sugNotice = container.querySelector(".sug-privacy-notice") || shadow.querySelector(".sug-privacy-notice");
       sugBtn.onclick = async () => {
         sugBtn.disabled = true;
         sugBtn.style.opacity = "0.5";
         try {
           const api = typeof browser !== "undefined" ? browser : (typeof chrome !== "undefined" ? chrome : null);
+          const isAlt = sugBtn.getAttribute("data-suggest-tipo") === "alternativa";
           let r = null;
           if (api && api.runtime && api.runtime.sendMessage) {
-            r = await api.runtime.sendMessage({
-              type: "qed:suggest_brand",
-              brand: brandName,
-              title: res.title || "",
-              site: siteDomain,
-              pais: pais
-            });
+            const payload = isAlt
+              ? {
+                  type: "qed:suggest_alternative",
+                  tipo: "alternativa",
+                  brand: brandName,
+                  title: res.title || "",
+                  site: siteDomain,
+                  pais: pais,
+                  alternative: {
+                    marca: brandName,
+                    categoria: (res.alternativas && (res.alternativas.label || res.alternativas.cat)) || "",
+                    pais: pais || "México",
+                    dueno: (res.group && res.group.empresa) || "",
+                    fuente: siteDomain
+                  }
+                }
+              : {
+                  type: "qed:suggest_brand",
+                  brand: brandName,
+                  title: res.title || "",
+                  site: siteDomain,
+                  pais: pais
+                };
+            r = await api.runtime.sendMessage(payload);
           }
           // Mensaje según lo que de verdad pasó (antes decía «Enviada» aunque no saliera nada).
           const st = (r && r.status) || "";
@@ -1481,7 +1560,7 @@
           sugBtn.style.opacity = "1";
         }
       };
-    }
+    });
     shadow.querySelectorAll(".keepa-copy-btn").forEach((btn) => {
       btn.onclick = async () => {
         const val = btn.getAttribute("data-target") || "";

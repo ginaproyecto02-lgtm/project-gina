@@ -159,7 +159,7 @@ b("pg","Procter & Gamble","Ariel","Tide","Pampers","Gillette","Head & Shoulders"
 b("colgate","Colgate","Palmolive","Protex","Suavitel","!Ajax","Fabuloso","Hill's","Axion","Speed Stick","Lady Speed Stick")
 b("kcm","Huggies","Kleenex","Pétalo","Petalo","Kotex","Depend","Suavel","Cottonelle","Scott","Evenflo")
 b("kenvue","Tylenol","Listerine","Neutrogena","Band-Aid","Neosporin","Johnson's","Aveeno","Clean & Clear","Zyrtec","Motrin")
-b("mars","Mars","M&M's","Snickers","Milky Way","Twix","Skittles","Pedigree","Whiskas","Royal Canin","Sheba","!Cesar","Uncle Ben's","Ben's Original","Dolmio","Orbit","Extra","Starburst")
+b("mars","Mars","M&M's","Snickers","Milky Way","Twix","Skittles","Pedigree","Whiskas","Royal Canin","Sheba","!Cesar","Uncle Ben's","Ben's Original","Dolmio","Orbit","Extra","Starburst","Turin","Chocolates Turin")
 b("kellanova","Kellogg's","Kelloggs","Zucaritas","Choco Krispis","Froot Loops","Special K","Pringles","Cheez-It","Pop-Tarts","Eggo","Corn Pops","All-Bran","Rice Krispies")
 b("mondelez","Mondelez","Oreo","Trident","Tang","Halls","Chips Ahoy","Ritz","Milka","Toblerone","Clight","Bubbaloo","Club Social","Cadbury","belVita","Chiclets","Clorets")
 b("ferrero","Ferrero","Nutella","Kinder","Ferrero Rocher","Tic Tac","Raffaello","Kinder Bueno","Kinder Delice","Butterfinger","Crunch")

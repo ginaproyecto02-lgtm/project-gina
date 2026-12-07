@@ -59,17 +59,76 @@ function fundCard(id) {
 function applyI18nLabels() {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const k = el.getAttribute("data-i18n");
-    if (k) el.textContent = t(k);
+    if (!k) return;
+    const val = t(k);
+    if (val && val !== k) el.textContent = val;
   });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
     const k = el.getAttribute("data-i18n-ph");
-    if (k) el.placeholder = t(k);
+    if (!k) return;
+    const val = t(k);
+    if (val && val !== k) el.placeholder = val;
   });
   document.querySelectorAll("[data-i18n-title]").forEach((el) => {
     const k = el.getAttribute("data-i18n-title");
-    if (k) el.title = t(k);
+    if (!k) return;
+    const val = t(k);
+    if (val && val !== k) el.title = val;
   });
-  const q = $("#q"); if (q) q.placeholder = t("search_placeholder");
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    const k = el.getAttribute("data-i18n-aria");
+    if (!k) return;
+    const val = t(k);
+    if (val && val !== k) el.setAttribute("aria-label", val);
+  });
+  const q = $("#q");
+  if (q) {
+    const ph = t("search_placeholder");
+    if (ph && ph !== "search_placeholder") q.placeholder = ph;
+  }
+}
+
+const POPUP_COUNTRY_CURRENCY = {
+  "México": "MXN",
+  "EE.UU.": "USD",
+  "España": "EUR",
+  "Alemania": "EUR",
+  "Francia": "EUR",
+  "Italia": "EUR",
+  "Reino Unido": "GBP",
+  "Canadá": "CAD",
+  "Brasil": "BRL",
+  "Argentina": "ARS",
+  "Colombia": "COP",
+  "Chile": "CLP",
+  "Japón": "JPY",
+  "India": "INR",
+  "Singapur": "SGD",
+  "Corea del Sur": "KRW",
+  "China": "CNY"
+};
+
+async function syncPopupCountry() {
+  const sel = $("#popupCountry");
+  if (!sel) return;
+  try {
+    const data = await api.storage.local.get(["settings", "gina_country", "gina_lang"]);
+    if (data && data.gina_lang && I18N().setLang) {
+      I18N().setLang(data.gina_lang);
+      applyI18nLabels();
+    }
+    const curSettings = (data && data.settings) || {};
+    const savedCountry = String(curSettings.pais || curSettings.country || (data && data.gina_country) || "México").trim();
+    if (Array.from(sel.options).some((o) => o.value === savedCountry)) {
+      sel.value = savedCountry;
+    } else if (savedCountry) {
+      const opt = document.createElement("option");
+      opt.value = savedCountry;
+      opt.innerHTML = esc(savedCountry);
+      sel.appendChild(opt);
+      sel.value = savedCountry;
+    }
+  } catch (_) {}
 }
 
 const keyFor = (brand, title) => {
@@ -114,6 +173,7 @@ async function checkForNewerBase() {
 
 async function init() {
   applyI18nLabels();
+  await syncPopupCountry();
   db = await (await fetch(api.runtime.getURL("data/brands.json"))).json();
   const st = await api.storage.local.get(["customBrands", "enabled", "remoteBase", "verified", "groupPatches", "pending", "repPatches"]);
   custom = st.customBrands || [];
@@ -380,6 +440,27 @@ document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
 });
 $("#q").addEventListener("input", (e) => search(e.target.value));
 $("#enabled").addEventListener("change", (e) => api.storage.local.set({ enabled: e.target.checked }));
+if ($("#popupCountry")) {
+  $("#popupCountry").addEventListener("change", async (e) => {
+    const nextPais = String((e.target && e.target.value) || "México").trim();
+    const nextMoneda = POPUP_COUNTRY_CURRENCY[nextPais] || (QED && QED.currencyForCountry ? QED.currencyForCountry(nextPais) : "") || "";
+    try {
+      const curSettings = await settings();
+      const updatedSettings = Object.assign({}, curSettings, {
+        pais: nextPais,
+        country: nextPais
+      });
+      if (nextMoneda) {
+        updatedSettings.moneda = nextMoneda;
+        updatedSettings.currency = nextMoneda;
+      }
+      await api.storage.local.set({
+        settings: updatedSettings,
+        gina_country: nextPais
+      });
+    } catch (_) {}
+  });
+}
 $("#showCard").onclick = async () => { const t = await activeTab(); try { await api.tabs.sendMessage(t.id, { type: "qed:show" }); window.close(); } catch (e) {} };
 
 $("#addForm").addEventListener("submit", async (e) => {

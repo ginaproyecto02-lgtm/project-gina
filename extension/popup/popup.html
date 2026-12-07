@@ -12,6 +12,29 @@
     <label class="switch" data-i18n-title="popup_switch_title" title="Mostrar la tarjeta en las tiendas"><input type="checkbox" id="enabled"><span></span></label>
   </header>
 
+  <div class="popup-country-bar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 14px;background:#f8fafd;border-bottom:1px solid #e3e6ee;">
+    <label for="popupCountry" data-i18n="popup_country_label" style="font-size:11.5px;font-weight:600;color:#1f2a44;white-space:nowrap;">País / moneda</label>
+    <select id="popupCountry" aria-label="País / moneda" data-i18n-aria="popup_country_label" style="width:auto;flex:1;max-width:215px;margin:0;padding:3px 8px;font-size:12px;color:#1c2233;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;">
+      <option value="México" selected>México (MXN $)</option>
+      <option value="EE.UU.">EE.UU. (USD $)</option>
+      <option value="España">España (EUR €)</option>
+      <option value="Alemania">Alemania (EUR €)</option>
+      <option value="Francia">Francia (EUR €)</option>
+      <option value="Italia">Italia (EUR €)</option>
+      <option value="Reino Unido">Reino Unido (GBP £)</option>
+      <option value="Canadá">Canadá (CAD $)</option>
+      <option value="Brasil">Brasil (BRL R$)</option>
+      <option value="Argentina">Argentina (ARS $)</option>
+      <option value="Colombia">Colombia (COP $)</option>
+      <option value="Chile">Chile (CLP $)</option>
+      <option value="Japón">Japón (JPY ¥)</option>
+      <option value="India">India (INR ₹)</option>
+      <option value="Singapur">Singapur (SGD $)</option>
+      <option value="Corea del Sur">Corea del Sur (KRW ₩)</option>
+      <option value="China">China (CNY ¥)</option>
+    </select>
+  </div>
+
   <div id="updateBanner" class="update-banner" hidden>
     <span data-i18n="popup_newer_base_banner">Hay una base más nueva:</span>
     <button id="btnUpdateBase" class="btn-update" data-i18n="popup_btn_update">Actualizar</button>

@@ -3084,146 +3084,6 @@
     },
     perf_label_comparador: {
       es: "Lectura del comparador", en: "Comparator reading", de: "Preisvergleich-Lesung", fr: "Lecture du comparateur", it: "Lettura del comparatore", ja: "価格比較の読込"
-    }
-  };
-
-  // Información didáctica de tipos de controlador
-  const TIPO_INFO = {
-    "Familia": {
-      es: "Una familia controla la empresa: estrategia estable y de largo plazo.",
-      en: "Family controlled: stable and long-term business strategy.",
-      de: "Familiengeführt: stabile, langfristige Unternehmensstrategie.",
-      fr: "Contrôlée par une famille : stratégie stable et de long terme.",
-      it: "Controllata da una famiglia: strategia stabile e di lungo termine.",
-      ja: "同族経営：安定的で長期的な事業戦略。"
-    },
-    "Familia + fondos": {
-      es: "Una familia tiene el control y fondos institucionales son socios.",
-      en: "Family controlled with institutional fund partners.",
-      de: "Familiengeführt mit institutionellen Fonds als Partnern.",
-      fr: "Contrôlée par une famille avec des fonds institutionnels associés.",
-      it: "Controllata da una famiglia con fondi istituzionali come soci.",
-      ja: "同族経営＋機関投資家ファンド。"
-    },
-    "Familia + capital privado": {
-      es: "Familia y un fondo de capital privado comparten el control.",
-      en: "Family and private equity share control.",
-      de: "Familie und Private-Equity-Fonds teilen sich die Kontrolle.",
-      fr: "Famille et capital-investissement partagent le contrôle.",
-      it: "Famiglia e private equity condividono il controllo.",
-      ja: "創業者一族とプライベートエクイティが共同支配。"
-    },
-    "Familia + corporación": {
-      es: "Una familia y otra gran empresa son los accionistas de referencia.",
-      en: "A family and another corporation are reference shareholders.",
-      de: "Familie und ein Großkonzern sind Ankeraktionäre.",
-      fr: "Une famille et un grand groupe sont actionnaires de référence.",
-      it: "Una famiglia e un'altra grande impresa sono azionisti di riferimento.",
-      ja: "同族と大手企業が主要株主。"
-    },
-    "Fundador": {
-      es: "Su fundador conserva el control.",
-      en: "Founder retains control.",
-      de: "Gründer behält die Kontrolle.",
-      fr: "Le fondateur conserve le contrôle.",
-      it: "Il fondatore mantiene il controllo.",
-      ja: "創業者支配：創業者が経営権を保持。"
-    },
-    "Fundador + fondos": {
-      es: "El fundador manda y grandes fondos invierten.",
-      en: "Founder directs and major institutional funds invest.",
-      de: "Gründer führt, große Fonds investieren.",
-      fr: "Le fondateur dirige et de grands fonds investissent.",
-      it: "Il fondatore guida e grandi fondi investono.",
-      ja: "創業者主導＋機関投資家ファンド。"
-    },
-    "Fondos dispersos": {
-      es: "Nadie la controla por sí solo; los mayores accionistas suelen ser fondos indexados.",
-      en: "Dispersed ownership; largest shareholders are usually index funds.",
-      de: "Streubesitz; größte Aktionäre sind meist Indexfonds.",
-      fr: "Actionnariat dispersé ; les plus grands actionnaires sont des fonds indiciels.",
-      it: "Azionariato diffuso; i principali azionisti sono fondi indicizzati.",
-      ja: "分散保有：単独支配なし、筆頭株主は主にインデックスファンド。"
-    },
-    "Corporación": {
-      es: "Pertenece a otra gran empresa.",
-      en: "Owned by another large corporation.",
-      de: "Gehört zu einem anderen Großkonzern.",
-      fr: "Appartient à une autre grande entreprise.",
-      it: "Appartiene a un'altra grande impresa.",
-      ja: "親会社・大手コングロマリット傘下。"
-    },
-    "Corporación + familia": {
-      es: "Pertenece a una gran empresa con socios familiares.",
-      en: "Owned by a corporation with family partners.",
-      de: "Gehört zu einem Großkonzern mit Familienpartnern.",
-      fr: "Appartient à une entreprise avec des partenaires familiaux.",
-      it: "Appartiene a un gruppo aziendale con soci familiari.",
-      ja: "企業グループ傘下（同族パートナーあり）。"
-    },
-    "Capital privado": {
-      es: "Un fondo de capital privado es el dueño.",
-      en: "Owned by a private equity fund.",
-      de: "Im Besitz eines Private-Equity-Fonds.",
-      fr: "Détenue par un fonds de capital-investissement.",
-      it: "Di proprietà di un fondo di private equity.",
-      ja: "プライベートエクイティ（投資ファンド）傘下。"
-    },
-    "Estatal": {
-      es: "Pertenece a un Estado.",
-      en: "State-owned enterprise.",
-      de: "In staatlichem Besitz.",
-      fr: "Entreprise publique / détenue par l'État.",
-      it: "Di proprietà statale.",
-      ja: "国有企業。"
-    },
-    "Cooperativa": {
-      es: "Pertenece a sus socios cooperativistas.",
-      en: "Owned by cooperative members.",
-      de: "Gehört den Genossenschaftsmitgliedern.",
-      fr: "Appartient à ses membres coopérateurs.",
-      it: "Appartiene ai soci cooperatori.",
-      ja: "協同組合（組合員が所有）。"
-    },
-    "Empleados": {
-      es: "Pertenece a sus empleados.",
-      en: "Employee-owned company.",
-      de: "In Mitarbeiterhand.",
-      fr: "Détenue par ses salariés.",
-      it: "Di proprietà dei dipendenti.",
-      ja: "従業員所有企業。"
-    },
-    "Privada": {
-      es: "Empresa privada que no cotiza en bolsa.",
-      en: "Privately held company (unlisted).",
-      de: "Nicht börsennotiertes Privatunternehmen.",
-      fr: "Société privée non cotée.",
-      it: "Azienda privata non quotata in borsa.",
-      ja: "非公開企業（非上場）。"
-    },
-    "Mixto": {
-      es: "Propiedad mixta (pública y privada).",
-      en: "Mixed public-private ownership.",
-      de: "Gemischtwirtschaftlich (öffentlich-privat).",
-      fr: "Propriété mixte (publique et privée).",
-      it: "Proprietà mista (pubblica e privata).",
-      ja: "官民共同所有（混合所有）。"
-    },
-    "Corporación + capital privado": {
-      es: "Otra gran empresa y un fondo de capital privado son los accionistas de referencia.",
-      en: "A corporation and private equity share key ownership.",
-      de: "Großkonzern und Private-Equity-Fonds teilen sich die Anteile.",
-      fr: "Une grande entreprise et un fonds d'investissement sont actionnaires clés.",
-      it: "Un'azienda e un fondo di private equity sono azionisti di riferimento.",
-      ja: "事業会社とPEファンドによる共同保有。"
-    },
-    "Fideicomiso": {
-      es: "La controla un fideicomiso (trust) con un fin definido, no un accionista que busque vender.",
-      en: "Controlled by a purpose trust or foundation, not a short-term shareholder.",
-      de: "Gesteuert durch einen Trust/Stiftung mit Zweckbindung.",
-      fr: "Contrôlée par un trust ou une fondation pérenne.",
-      it: "Controllata da un trust o fondazione con scopo definito.",
-      ja: "信託・財団支配（公益・長期目的）。"
     },
 
     // Onboarding (bienvenida)
@@ -3556,6 +3416,212 @@
       fr: "Cible : {target}",
       it: "Obiettivo: {target}",
       ja: "目標: {target}"
+    },
+
+    // Tanda K: perfil unificado, país en popup, sugerencia y ecología
+    welcome_profile_all: {
+      es: "Los 3 enfoques juntos (Recomendado)",
+      en: "All 3 approaches together (Recommended)",
+      de: "Alle 3 Ansätze zusammen (Empfohlen)",
+      fr: "Les 3 approches ensemble (Recommandé)",
+      it: "Tutti e 3 gli approcci insieme (Consigliato)",
+      ja: "3つの視点をすべて表示（おすすめ）"
+    },
+    welcome_profile_all_desc: {
+      es: "Combina ahorro, compra inteligente y consumo consciente en una vista equilibrada.",
+      en: "Combines savings, smart shopping, and conscious consumption in one balanced view.",
+      de: "Kombiniert Sparen, kluges Einkaufen und bewussten Konsum in einer ausgewogenen Ansicht.",
+      fr: "Combine économies, achat malin et consommation responsable dans une vue équilibrée.",
+      it: "Combina risparmio, acquisto intelligente e consumo consapevole in una vista equilibrata.",
+      ja: "節約・賢い買い物・エシカル消費の3つをバランスよく1画面にまとめます。"
+    },
+    popup_country_label: {
+      es: "País / moneda",
+      en: "Country / currency",
+      de: "Land / Währung",
+      fr: "Pays / devise",
+      it: "Paese / valuta",
+      ja: "国 / 通貨"
+    },
+    suggest_alt_btn: {
+      es: "Sugerir alternativa local",
+      en: "Suggest local alternative",
+      de: "Lokale Alternative vorschlagen",
+      fr: "Suggérer une alternative locale",
+      it: "Suggerisci alternativa locale",
+      ja: "地元の代替品を提案"
+    },
+    eco_section_title: {
+      es: "Ecología e impacto ambiental",
+      en: "Ecology & environmental impact",
+      de: "Ökologie & Umweltauswirkungen",
+      fr: "Écologie et impact environnemental",
+      it: "Ecologia e impatto ambientale",
+      ja: "環境・エコロジーへの影響"
+    },
+    eco_events_recorded: {
+      es: "Registros ambientales documentados",
+      en: "Documented environmental records",
+      de: "Dokumentierte Umweltberichte",
+      fr: "Dossiers environnementaux documentés",
+      it: "Segnalazioni ambientali documentate",
+      ja: "記録された環境関連事案"
+    },
+    eco_no_alerts: {
+      es: "Sin alertas ambientales registradas hasta hoy",
+      en: "No environmental alerts recorded to date",
+      de: "Bisher keine Umweltwarnungen registriert",
+      fr: "Aucune alerte environnementale enregistrée à ce jour",
+      it: "Nessuna allerta ambientale registrata finora",
+      ja: "現在まで環境に関する警告は記録されていません"
+    },
+    eco_not_audited: {
+      es: "Sin auditoría ambiental específica aún",
+      en: "No specific environmental audit yet",
+      de: "Noch keine spezifische Umweltprüfung",
+      fr: "Pas encore d'audit environnemental spécifique",
+      it: "Nessun audit ambientale specifico ancora",
+      ja: "環境面の個別監査はまだ行われていません"
+    }
+  };
+
+  // Información didáctica de tipos de controlador
+  const TIPO_INFO = {
+    "Familia": {
+      es: "Una familia controla la empresa: estrategia estable y de largo plazo.",
+      en: "Family controlled: stable and long-term business strategy.",
+      de: "Familiengeführt: stabile, langfristige Unternehmensstrategie.",
+      fr: "Contrôlée par une famille : stratégie stable et de long terme.",
+      it: "Controllata da una famiglia: strategia stabile e di lungo termine.",
+      ja: "同族経営：安定的で長期的な事業戦略。"
+    },
+    "Familia + fondos": {
+      es: "Una familia tiene el control y fondos institucionales son socios.",
+      en: "Family controlled with institutional fund partners.",
+      de: "Familiengeführt mit institutionellen Fonds als Partnern.",
+      fr: "Contrôlée par une famille avec des fonds institutionnels associés.",
+      it: "Controllata da una famiglia con fondi istituzionali come soci.",
+      ja: "同族経営＋機関投資家ファンド。"
+    },
+    "Familia + capital privado": {
+      es: "Familia y un fondo de capital privado comparten el control.",
+      en: "Family and private equity share control.",
+      de: "Familie und Private-Equity-Fonds teilen sich die Kontrolle.",
+      fr: "Famille et capital-investissement partagent le contrôle.",
+      it: "Famiglia e private equity condividono il controllo.",
+      ja: "創業者一族とプライベートエクイティが共同支配。"
+    },
+    "Familia + corporación": {
+      es: "Una familia y otra gran empresa son los accionistas de referencia.",
+      en: "A family and another corporation are reference shareholders.",
+      de: "Familie und ein Großkonzern sind Ankeraktionäre.",
+      fr: "Une famille et un grand groupe sont actionnaires de référence.",
+      it: "Una famiglia e un'altra grande impresa sono azionisti di riferimento.",
+      ja: "同族と大手企業が主要株主。"
+    },
+    "Fundador": {
+      es: "Su fundador conserva el control.",
+      en: "Founder retains control.",
+      de: "Gründer behält die Kontrolle.",
+      fr: "Le fondateur conserve le contrôle.",
+      it: "Il fondatore mantiene il controllo.",
+      ja: "創業者支配：創業者が経営権を保持。"
+    },
+    "Fundador + fondos": {
+      es: "El fundador manda y grandes fondos invierten.",
+      en: "Founder directs and major institutional funds invest.",
+      de: "Gründer führt, große Fonds investieren.",
+      fr: "Le fondateur dirige et de grands fonds investissent.",
+      it: "Il fondatore guida e grandi fondi investono.",
+      ja: "創業者主導＋機関投資家ファンド。"
+    },
+    "Fondos dispersos": {
+      es: "Nadie la controla por sí solo; los mayores accionistas suelen ser fondos indexados.",
+      en: "Dispersed ownership; largest shareholders are usually index funds.",
+      de: "Streubesitz; größte Aktionäre sind meist Indexfonds.",
+      fr: "Actionnariat dispersé ; les plus grands actionnaires sont des fonds indiciels.",
+      it: "Azionariato diffuso; i principali azionisti sono fondi indicizzati.",
+      ja: "分散保有：単独支配なし、筆頭株主は主にインデックスファンド。"
+    },
+    "Corporación": {
+      es: "Pertenece a otra gran empresa.",
+      en: "Owned by another large corporation.",
+      de: "Gehört zu einem anderen Großkonzern.",
+      fr: "Appartient à une autre grande entreprise.",
+      it: "Appartiene a un'altra grande impresa.",
+      ja: "親会社・大手コングロマリット傘下。"
+    },
+    "Corporación + familia": {
+      es: "Pertenece a una gran empresa con socios familiares.",
+      en: "Owned by a corporation with family partners.",
+      de: "Gehört zu einem Großkonzern mit Familienpartnern.",
+      fr: "Appartient à une entreprise avec des partenaires familiaux.",
+      it: "Appartiene a un gruppo aziendale con soci familiari.",
+      ja: "企業グループ傘下（同族パートナーあり）。"
+    },
+    "Capital privado": {
+      es: "Un fondo de capital privado es el dueño.",
+      en: "Owned by a private equity fund.",
+      de: "Im Besitz eines Private-Equity-Fonds.",
+      fr: "Détenue par un fonds de capital-investissement.",
+      it: "Di proprietà di un fondo di private equity.",
+      ja: "プライベートエクイティ（投資ファンド）傘下。"
+    },
+    "Estatal": {
+      es: "Pertenece a un Estado.",
+      en: "State-owned enterprise.",
+      de: "In staatlichem Besitz.",
+      fr: "Entreprise publique / détenue par l'État.",
+      it: "Di proprietà statale.",
+      ja: "国有企業。"
+    },
+    "Cooperativa": {
+      es: "Pertenece a sus socios cooperativistas.",
+      en: "Owned by cooperative members.",
+      de: "Gehört den Genossenschaftsmitgliedern.",
+      fr: "Appartient à ses membres coopérateurs.",
+      it: "Appartiene ai soci cooperatori.",
+      ja: "協同組合（組合員が所有）。"
+    },
+    "Empleados": {
+      es: "Pertenece a sus empleados.",
+      en: "Employee-owned company.",
+      de: "In Mitarbeiterhand.",
+      fr: "Détenue par ses salariés.",
+      it: "Di proprietà dei dipendenti.",
+      ja: "従業員所有企業。"
+    },
+    "Privada": {
+      es: "Empresa privada que no cotiza en bolsa.",
+      en: "Privately held company (unlisted).",
+      de: "Nicht börsennotiertes Privatunternehmen.",
+      fr: "Société privée non cotée.",
+      it: "Azienda privata non quotata in borsa.",
+      ja: "非公開企業（非上場）。"
+    },
+    "Mixto": {
+      es: "Propiedad mixta (pública y privada).",
+      en: "Mixed public-private ownership.",
+      de: "Gemischtwirtschaftlich (öffentlich-privat).",
+      fr: "Propriété mixte (publique et privée).",
+      it: "Proprietà mista (pubblica e privata).",
+      ja: "官民共同所有（混合所有）。"
+    },
+    "Corporación + capital privado": {
+      es: "Otra gran empresa y un fondo de capital privado son los accionistas de referencia.",
+      en: "A corporation and private equity share key ownership.",
+      de: "Großkonzern und Private-Equity-Fonds teilen sich die Anteile.",
+      fr: "Une grande entreprise et un fonds d'investissement sont actionnaires clés.",
+      it: "Un'azienda e un fondo di private equity sono azionisti di riferimento.",
+      ja: "事業会社とPEファンドによる共同保有。"
+    },
+    "Fideicomiso": {
+      es: "La controla un fideicomiso (trust) con un fin definido, no un accionista que busque vender.",
+      en: "Controlled by a purpose trust or foundation, not a short-term shareholder.",
+      de: "Gesteuert durch einen Trust/Stiftung mit Zweckbindung.",
+      fr: "Contrôlée par un trust ou une fondation pérenne.",
+      it: "Controllata da un trust o fondazione con scopo definito.",
+      ja: "信託・財団支配（公益・長期目的）。"
     }
   };
 

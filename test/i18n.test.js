@@ -281,6 +281,53 @@ console.log("--- 4. Renderizado en japonés: sin frases en español ---");
 }
 
 // ============================================================================
+// 5. Cobertura runtime de claves [data-i18n] (bienvenida, popup, card.js)
+// ============================================================================
+console.log("--- 5. Cobertura runtime de claves [data-i18n] en VM (es y en) ---");
+
+{
+  const htmlFiles = ["options/bienvenida.html", "popup/popup.html"];
+  const collectedKeys = new Set([
+    "btn_follow_target",
+    "vital_unit_price",
+    "suggest_alt_btn",
+    "eco_section_title"
+  ]);
+
+  for (const htmlFile of htmlFiles) {
+    const html = fs.readFileSync(path.join(EXT, htmlFile), "utf8");
+    const dom = new JSDOM(html, { virtualConsole, runScripts: "outside-only" });
+    const nodes = dom.window.document.querySelectorAll("[data-i18n]");
+    for (const el of nodes) {
+      const key = (el.getAttribute("data-i18n") || "").trim();
+      if (key) collectedKeys.add(key);
+    }
+  }
+
+  const vmSandbox = {};
+  vmSandbox.globalThis = vmSandbox;
+  vmSandbox.window = vmSandbox;
+  vm.runInNewContext(i18nCode, vmSandbox);
+  const vmI18n = vmSandbox.QED.I18N;
+
+  for (const lang of ["es", "en"]) {
+    vmI18n.setLang(lang);
+    const unresolved = [];
+    for (const k of collectedKeys) {
+      const val = vmI18n.t(k);
+      if (!val || val === k) {
+        unresolved.push(k);
+      }
+    }
+    check(
+      `Todas las ${collectedKeys.size} claves [data-i18n] y de card.js resuelven en '${lang}' (no devuelven clave cruda)`,
+      unresolved.length === 0,
+      `Sin traducir en ${lang}: ${unresolved.join(", ")}`
+    );
+  }
+}
+
+// ============================================================================
 // Resumen
 // ============================================================================
 console.log(`\nPruebas de i18n: ${pass}/${total} pasaron.`);

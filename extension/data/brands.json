@@ -1,5 +1,5 @@
 {
- "version": "2026-11-23T0331",
+ "version": "2026-12-05T1939",
  "licencia": "CC BY 4.0",
  "atribucion": "Datos de Project Gina (github.com/ginaproyecto02-lgtm/project-gina)",
  "nota": "Base de la extensión Gina. Confianza: Verificado (fuente consultada con URL), Alta (hecho ampliamente documentado; confirmar en la fuente indicada), Verificar (puede haber cambiado).",
@@ -15111,6 +15111,14 @@
   },
   {
    "n": "Starburst",
+   "g": "mars"
+  },
+  {
+   "n": "Turin",
+   "g": "mars"
+  },
+  {
+   "n": "Chocolates Turin",
    "g": "mars"
   },
   {

@@ -58,6 +58,11 @@ async function runTests() {
     check("1.2c bienvenida.html contiene los 3 pasos claramente estructurados", !!step1 && !!step2 && !!step3);
     check("1.2d Campos clave presentes (country_select, botón finalizar, etc.)", !!countrySelect && !!finishBtn);
 
+    const profileAllRadio = doc.querySelector('input[type="radio"][name="userProfile"][value="todos"]');
+    const checkedProfile = doc.querySelector('input[type="radio"][name="userProfile"]:checked');
+    check("1.2f Perfil 'todos' existe y está marcado por defecto en bienvenida.html",
+      !!profileAllRadio && !!checkedProfile && checkedProfile.value === "todos");
+
     const inputs = doc.querySelectorAll("input, select, textarea");
     let allLabeled = true;
     for (const input of inputs) {
@@ -120,9 +125,9 @@ async function runTests() {
 
     check("1.3a Guardado en storage.local registra 'onboarding' con completed: true",
       mockStorage.onboarding && mockStorage.onboarding.completed === true);
-    check("1.3b Guardado registra 'gina_user_profile' y 'settings'",
-      mockStorage.gina_user_profile === "consciente" &&
-      mockStorage.settings && mockStorage.settings.country === "México");
+    check("1.3b Guardado registra 'gina_user_profile' ('todos' por defecto) y 'settings'",
+      mockStorage.gina_user_profile === "todos" &&
+      mockStorage.settings && (mockStorage.settings.country === "México" || mockStorage.settings.pais === "México"));
   }
 
   // ============================================================================
@@ -311,6 +316,266 @@ async function runTests() {
       !!followedTabBtn && !!followedSection);
     check("4.1b Popup cuenta con botón para vaciar productos seguidos",
       !!clearFollowedBtn);
+
+    const popupCountry = doc.querySelector("#popupCountry");
+    const popupCountryLabeled = !!popupCountry && (
+      !!popupCountry.closest("label") ||
+      !!popupCountry.getAttribute("aria-label") ||
+      !!popupCountry.getAttribute("aria-labelledby") ||
+      !!doc.querySelector('label[for="popupCountry"]')
+    );
+    check("4.1c Popup incluye selector accesible #popupCountry con opciones de país/moneda",
+      !!popupCountry && popupCountry.tagName === "SELECT" && popupCountry.options.length >= 5 && popupCountryLabeled);
+  }
+
+  // 4.1d Persistencia de #popupCountry en popup.js
+  {
+    const mockStorage = {
+      settings: { pais: "México", country: "México" },
+      enabled: true,
+      followedProducts: []
+    };
+    const mockChrome = {
+      runtime: {
+        getURL: (p) => "ext://" + p,
+        sendMessage: async () => ({}),
+        getManifest: () => ({ version: "3.3.0" })
+      },
+      tabs: {
+        query: async () => []
+      },
+      storage: {
+        local: {
+          get: (keys, cb) => {
+            const res = {};
+            const arr = Array.isArray(keys) ? keys : (typeof keys === "string" ? [keys] : Object.keys(mockStorage));
+            for (const k of arr) if (mockStorage[k] !== undefined) res[k] = mockStorage[k];
+            if (cb) cb(res);
+            return Promise.resolve(res);
+          },
+          set: (obj, cb) => {
+            Object.assign(mockStorage, obj);
+            if (cb) cb();
+            return Promise.resolve();
+          }
+        }
+      }
+    };
+
+    const popupHtml = fs.readFileSync(path.join(EXT, "popup/popup.html"), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
+    const popDom = new JSDOM(popupHtml, { url: "chrome-extension://gina/popup/popup.html", virtualConsole, runScripts: "outside-only" });
+    popDom.window.chrome = mockChrome;
+    popDom.window.browser = mockChrome;
+    popDom.window.fetch = async (u) => {
+      const relPath = String(u).replace(/^ext:\/\//, "");
+      const fullPath = path.join(EXT, relPath);
+      if (fs.existsSync(fullPath)) {
+        return { ok: true, json: async () => JSON.parse(fs.readFileSync(fullPath, "utf8")) };
+      }
+      return { ok: false, json: async () => ({}) };
+    };
+    const vmCtx = popDom.getInternalVMContext();
+    vmCtx.chrome = mockChrome;
+    vmCtx.browser = mockChrome;
+    vmCtx.fetch = popDom.window.fetch;
+
+    for (const s of ["src/matcher.js", "src/reputation.js", "src/alternativas.js", "src/i18n.js", "popup/popup.js"]) {
+      vm.runInContext(fs.readFileSync(path.join(EXT, s), "utf8"), vmCtx);
+    }
+
+    await sleep(60);
+
+    const sel = popDom.window.document.querySelector("#popupCountry");
+    const targetVal = sel && Array.from(sel.options).some((o) => o.value === "España")
+      ? "España"
+      : (sel && sel.options.length > 1 ? sel.options[1].value : "");
+    if (sel && targetVal) {
+      sel.value = targetVal;
+      sel.dispatchEvent(new popDom.window.Event("change", { bubbles: true }));
+    }
+    await sleep(40);
+
+    const savedPais = mockStorage.settings && (mockStorage.settings.pais || mockStorage.settings.country);
+    check("4.1d Cambiar #popupCountry persiste el país en storage.local.settings",
+      !!sel && !!targetVal && savedPais === targetVal,
+      `esperado=${targetVal}, guardado=${savedPais}`);
+  }
+
+  // ============================================================================
+  // BLOQUE 5: Tarjeta (botón sugerir alternativa, eco-box y perfil 'todos')
+  // ============================================================================
+  console.log("\n--- 5. Tarjeta: sugerencia de alternativa, eco-box y perfil 'todos' ---");
+
+  {
+    const runCardEnv = (storageInit) => {
+      const store = Object.assign({}, storageInit);
+      const sent = [];
+      const mockChrome = {
+        runtime: { sendMessage: async (m) => { sent.push(m); return { ok: true, status: "enviada" }; } },
+        storage: {
+          local: {
+            get: (keys, cb) => {
+              const res = {};
+              const arr = Array.isArray(keys) ? keys : [keys];
+              for (const k of arr) if (store[k] !== undefined) res[k] = store[k];
+              if (cb) cb(res);
+              return Promise.resolve(res);
+            },
+            set: (obj, cb) => {
+              Object.assign(store, obj);
+              if (cb) cb();
+              return Promise.resolve();
+            }
+          }
+        }
+      };
+      const dom = new JSDOM("<!doctype html><html><body></body></html>", {
+        url: "https://www.amazon.com.mx/dp/B00PERSIL1",
+        virtualConsole,
+        runScripts: "outside-only"
+      });
+      dom.window.__GINA_SHADOW_OPEN__ = true;
+      dom.window.chrome = mockChrome;
+      dom.window.browser = mockChrome;
+      const vmCtx = dom.getInternalVMContext();
+      vmCtx.chrome = mockChrome;
+      vmCtx.browser = mockChrome;
+      for (const s of ["src/matcher.js", "src/reputation.js", "src/alternativas.js", "src/semejanza.js", "src/i18n.js", "src/card.js"]) {
+        vm.runInContext(fs.readFileSync(path.join(EXT, s), "utf8"), vmCtx);
+      }
+      if (dom.window.QED && dom.window.QED.I18N && dom.window.QED.I18N.setLang) {
+        dom.window.QED.I18N.setLang("es");
+      }
+      return { dom, store, sent };
+    };
+
+    // 5.1 Botón correcto en #sec-mkt cuando res.found === true vs false
+    const envFound = runCardEnv({});
+    envFound.dom.window.QED.showCard({
+      found: true,
+      brand: "Persil",
+      title: "Detergente Persil 5L",
+      group: { empresa: "Henkel", controlador: "Familia Henkel", pais: "Alemania", tipo: "Familia" },
+      alternativas: { items: [], cat: "limpieza", label: "Limpieza", pais: "México" },
+      store: { nombre: "Amazon México", pais: "México", d: "amazon.com.mx" }
+    }, {});
+    const shFound = envFound.dom.window.document.getElementById("gina-tarjeta").shadowRoot;
+    const mktBtnFound = shFound.querySelector("#sec-mkt #card-suggest-btn");
+    const mktBtnText = mktBtnFound ? mktBtnFound.textContent.trim() : "";
+    if (mktBtnFound) mktBtnFound.click();
+    await sleep(30);
+    check("5.1a En #sec-mkt con res.found=true y sin alternativas, botón dice 'Sugerir alternativa local' y envía tipo='alternativa'",
+      !!mktBtnFound && /alternativa local/i.test(mktBtnText) && !/esta marca/i.test(mktBtnText) &&
+      envFound.sent[0] && envFound.sent[0].tipo === "alternativa",
+      JSON.stringify({ mktBtnText, sent: envFound.sent[0] }));
+
+    const envNotFound = runCardEnv({});
+    envNotFound.dom.window.QED.showCard({
+      found: false,
+      brandText: "Marca Nueva X",
+      title: "Producto X",
+      store: { nombre: "Amazon México", pais: "México", d: "amazon.com.mx" }
+    }, {});
+    const shNotFound = envNotFound.dom.window.document.getElementById("gina-tarjeta").shadowRoot;
+    const mktBtnNotFound = shNotFound.querySelector("#sec-mkt #card-suggest-btn");
+    const mktBtnNotFoundText = mktBtnNotFound ? mktBtnNotFound.textContent.trim() : "";
+    check("5.1b En #sec-mkt con !res.found, botón dice 'Sugerir esta marca al proyecto'",
+      !!mktBtnNotFound && /esta marca/i.test(mktBtnNotFoundText), mktBtnNotFoundText);
+
+    // 5.2 Apartado de Ecología e Impacto Ambiental (.eco-box) en #sec-own
+    const envEcoEvents = runCardEnv({});
+    envEcoEvents.dom.window.QED.showCard({
+      found: true,
+      brand: "MarcaEco",
+      title: "Aceite de Oliva Orgánico",
+      group: {
+        empresa: "Grupo Eco SA",
+        controlador: "Accionistas",
+        pais: "España",
+        rep: {
+          nombre: "Grupo Eco SA",
+          eventos: [{
+            tema: "ambiente",
+            titulo: "Sanción por vertido industrial",
+            resumen: "Multa administrativa por incumplimiento ambiental en planta.",
+            anio: 2023,
+            estado: "multa",
+            fuente: "Ministerio de Medio Ambiente",
+            url: "https://ejemplo.gob.es/sancion-2023"
+          }]
+        }
+      },
+      productNotices: [{
+        tipo: "oficial",
+        categoria: "calidad",
+        resultado: "positivo",
+        titulo: "USDA Organic",
+        texto: "Certificación oficial USDA Organic verificada",
+        autoridad: "USDA",
+        url: "https://www.usda.gov/organic"
+      }]
+    }, {});
+    const ecoBox1 = envEcoEvents.dom.window.document.getElementById("gina-tarjeta").shadowRoot.querySelector("#sec-own .eco-box");
+    const ecoTxt1 = ecoBox1 ? ecoBox1.textContent : "";
+    const ecoLinks1 = ecoBox1 ? Array.from(ecoBox1.querySelectorAll("a")).map((a) => a.href) : [];
+    check("5.2a .eco-box muestra eventos tema='ambiente' (resumen, año y enlace) y avisos orgánicos oficiales",
+      !!ecoBox1 && ecoTxt1.includes("Multa administrativa") && ecoTxt1.includes("2023") &&
+      ecoTxt1.includes("USDA Organic") && ecoLinks1.some((u) => u.includes("ejemplo.gob.es/sancion-2023")),
+      ecoTxt1.slice(0, 160));
+
+    const envEcoNoAlerts = runCardEnv({});
+    envEcoNoAlerts.dom.window.QED.showCard({
+      found: true,
+      brand: "MarcaSinEco",
+      group: {
+        empresa: "Grupo Laboral SA",
+        controlador: "Accionistas",
+        rep: {
+          nombre: "Grupo Laboral SA",
+          eventos: [{ tema: "laboral", titulo: "Demanda laboral", anio: 2022, estado: "acuerdo", url: "https://ejemplo.com/1" }]
+        }
+      }
+    }, {});
+    const ecoBox2 = envEcoNoAlerts.dom.window.document.getElementById("gina-tarjeta").shadowRoot.querySelector("#sec-own .eco-box");
+    check("5.2b .eco-box muestra 'eco_no_alerts' cuando hay reputación auditada sin eventos ambientales",
+      !!ecoBox2 && /sin alertas ambientales/i.test(ecoBox2.textContent), ecoBox2 ? ecoBox2.textContent : "sin .eco-box");
+
+    const envEcoNotAudited = runCardEnv({});
+    envEcoNotAudited.dom.window.QED.showCard({
+      found: true,
+      brand: "MarcaSinAuditoria",
+      group: { empresa: "Pyme Local", controlador: "Familia" }
+    }, {});
+    const ecoBox3 = envEcoNotAudited.dom.window.document.getElementById("gina-tarjeta").shadowRoot.querySelector("#sec-own .eco-box");
+    check("5.2c .eco-box muestra 'eco_not_audited' cuando el grupo no tiene historial auditado",
+      !!ecoBox3 && /sin auditor[ií]a ambiental/i.test(ecoBox3.textContent), ecoBox3 ? ecoBox3.textContent : "sin .eco-box");
+
+    // 5.3 Perfil "todos" en getSavedSection
+    const envTodosCompact = runCardEnv({ gina_user_profile: "todos" });
+    envTodosCompact.dom.window.QED.showCard({
+      found: true,
+      brand: "Persil",
+      group: { empresa: "Henkel", controlador: "Familia Henkel" },
+      store: { id: "amazon-mx", nombre: "Amazon México" }
+    }, {});
+    await sleep(30);
+    const shTodos1 = envTodosCompact.dom.window.document.getElementById("gina-tarjeta").shadowRoot;
+    const expandedBtns1 = Array.from(shTodos1.querySelectorAll('.sec-btn[aria-expanded="true"]'));
+    const vitalStrip1 = shTodos1.querySelector(".vital-strip");
+    check("5.3a Perfil 'todos' sin sección guardada inicia compacto con .vital-strip visible",
+      expandedBtns1.length === 0 && !!vitalStrip1);
+
+    const envTodosSaved = runCardEnv({ gina_user_profile: "todos", "gina_sec_amazon-mx": "mkt" });
+    envTodosSaved.dom.window.QED.showCard({
+      found: true,
+      brand: "Persil",
+      group: { empresa: "Henkel", controlador: "Familia Henkel" },
+      store: { id: "amazon-mx", nombre: "Amazon México" }
+    }, {});
+    await sleep(30);
+    const shTodos2 = envTodosSaved.dom.window.document.getElementById("gina-tarjeta").shadowRoot;
+    const mktExpanded = shTodos2.querySelector('.sec-btn[data-sec="mkt"]').getAttribute("aria-expanded") === "true";
+    check("5.3b Perfil 'todos' respeta la última sección abierta guardada (gina_sec_<siteKey>)", mktExpanded);
   }
 
   {

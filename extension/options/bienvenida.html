@@ -39,17 +39,22 @@
         <span data-i18n="welcome_country_label">País principal</span>
         <select id="country_select">
           <option value="México" selected>México (MXN $)</option>
-          <option value="EE.UU.">Estados Unidos (USD $)</option>
+          <option value="EE.UU.">EE.UU. (USD $)</option>
           <option value="España">España (EUR €)</option>
-          <option value="Colombia">Colombia (COP $)</option>
-          <option value="Argentina">Argentina (ARS $)</option>
-          <option value="Chile">Chile (CLP $)</option>
-          <option value="Brasil">Brasil (BRL R$)</option>
-          <option value="Reino Unido">United Kingdom (GBP £)</option>
-          <option value="Alemania">Deutschland (EUR €)</option>
-          <option value="Francia">France (EUR €)</option>
+          <option value="Alemania">Alemania (EUR €)</option>
+          <option value="Francia">Francia (EUR €)</option>
           <option value="Italia">Italia (EUR €)</option>
-          <option value="Japón">日本 (JPY ¥)</option>
+          <option value="Reino Unido">Reino Unido (GBP £)</option>
+          <option value="Canadá">Canadá (CAD $)</option>
+          <option value="Brasil">Brasil (BRL R$)</option>
+          <option value="Argentina">Argentina (ARS $)</option>
+          <option value="Colombia">Colombia (COP $)</option>
+          <option value="Chile">Chile (CLP $)</option>
+          <option value="Japón">Japón (JPY ¥)</option>
+          <option value="India">India (INR ₹)</option>
+          <option value="Singapur">Singapur (SGD $)</option>
+          <option value="Corea del Sur">Corea del Sur (KRW ₩)</option>
+          <option value="China">China (CNY ¥)</option>
         </select>
       </label>
     </div>
@@ -90,7 +95,14 @@
     <h3 id="welcome_profile_h" data-i18n="welcome_profile_label" style="margin-top:16px;">Perfil de compra preferido</h3>
     <div class="profile-options" role="radiogroup" aria-labelledby="welcome_profile_h">
       <label class="profile-opt">
-        <input type="radio" name="userProfile" value="consciente" checked>
+        <input type="radio" name="userProfile" value="todos" checked>
+        <div class="profile-body">
+          <div class="profile-title" data-i18n="welcome_profile_all">Los 3 enfoques juntos (Recomendado)</div>
+          <div class="profile-desc" data-i18n="welcome_profile_all_desc">Combina ahorro, compra inteligente y consumo consciente en una vista equilibrada.</div>
+        </div>
+      </label>
+      <label class="profile-opt">
+        <input type="radio" name="userProfile" value="consciente">
         <div class="profile-body">
           <div class="profile-title" data-i18n="prof_opt_conscious">Consumidor consciente</div>
           <div class="profile-desc" data-i18n="prof_desc_conscious">Abre primero «¿A quién le compras?» (controlador, tipo de dueño, país del capital y reputación pública).</div>
