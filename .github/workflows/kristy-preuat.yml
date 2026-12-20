@@ -1,0 +1,64 @@
+name: Kristy acceptance
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [pre-prod, main, master]
+  push:
+    branches: [pre-prod, main, master]
+permissions:
+  contents: read
+jobs:
+  preuat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify Kristy receipt
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECEIPT: ${{ vars.KRISTY_PREUAT }}
+          CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+          RELEASE: 'false'
+        run: |
+          import os, json, time, re, urllib.request
+          CONTROLES = ['pares', 'claves14', 'secretos', 'permisos', 'entradas', 'dependencias', 'sast', 'pruebas', 'agentes', 'integridad', 'cobertura', 'qa_tecnico', 'qa_independiente', 'aislamiento', 'version_instalada']
+          def exigir(cond, msg):
+              if not cond:
+                  raise ValueError(msg)
+          def unico(items):
+              exigir(len(dict(items)) == len(items), 'duplicate')
+              return dict(items)
+          def validar(raw, project, commit, tree=None, repository=None, release=False):
+              try:
+                  r = json.loads(raw, object_pairs_hook=unico)
+                  exigir(r["version"] == 1 and r["proyecto"] == project and
+                         re.fullmatch(r"[a-z0-9_-]+", project) and
+                         re.fullmatch(r"[0-9a-f]{40}", commit) and r["commit"] == commit and
+                         re.fullmatch(r"[0-9a-f]{40}", r["arbol"]) and
+                         (tree is None or r["arbol"] == tree) and
+                         (repository is None or repository.lower() == r["repo"].lower()), "version")
+                  exigir(type(r["emitido"]) is int and
+                         0 <= time.time() - r["emitido"] < 86400, "vigencia")
+                  exigir(r["estado"] in (("RELEASE",) if release else ("PREUAT","RELEASE"))
+                         and r["controles"] == CONTROLES, "controles")
+                  for field in ("vinculo", "expediente", "qa"):
+                      exigir(re.fullmatch("[a-f0-9]{64}", r[field]), field)
+                  return r
+              except Exception:
+                  raise ValueError("PREUAT_INVALIDA") from None
+
+
+
+          env = os.environ
+          repo = env['GITHUB_REPOSITORY']
+          sha = env['CANDIDATE']
+          exigir(re.fullmatch('[0-9a-f]{40}', sha), 'Invalid commit')
+          url = env['GITHUB_API_URL'] + '/repos/' + repo + '/git/commits/' + sha
+          req = urllib.request.Request(url, headers={'Authorization':'Bearer '+env['GH_TOKEN']})
+          with urllib.request.urlopen(req, timeout=20) as response:
+              tree = json.load(response)['tree']['sha']
+          raw = env['RECEIPT']
+          exigir(raw, 'Missing KRISTY_PREUAT receipt')
+          project = json.loads(raw)['proyecto']
+          validar(raw, project, sha, tree, repo, env['RELEASE']=='true')
+          print('Kristy verified', sha)
